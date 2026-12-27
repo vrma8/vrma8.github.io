@@ -90,7 +90,7 @@ export function Footer() {
                 <Mail className="w-5 h-5 text-neutral-400 group-hover:text-white" />
               </motion.a>
               <motion.a
-                href="https://www.instagram.com/vrma_nyt"
+                href="https://www.instagram.com/<not now>"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-3 rounded-lg border border-neutral-800 bg-neutral-900/60 hover:bg-neutral-800 hover:border-neutral-500 transition-all group"

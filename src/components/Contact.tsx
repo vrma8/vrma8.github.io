@@ -211,7 +211,7 @@ export function Contact() {
                   </a>
 
                   <a
-                    href="https://linkedin.com/in/ravi-kumar-verma-nith"
+                    href="https://linkedin.com/in/ravi-k-verma"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-lg bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800/80 hover:border-black dark:hover:border-white transition-all text-center flex flex-col items-center gap-1 text-xs text-neutral-700 dark:text-neutral-300 group"
@@ -221,7 +221,7 @@ export function Contact() {
                   </a>
 
                   <a
-                    href="https://instagram.com/r_a_v_i_v_e_r_m_a_"
+                    href="https://instagram.com/<not now>"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-lg bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800/80 hover:border-black dark:hover:border-white transition-all text-center flex flex-col items-center gap-1 text-xs text-neutral-700 dark:text-neutral-300 group"
