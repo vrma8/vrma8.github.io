@@ -1,4 +1,4 @@
-import { ExternalLink, Github, Cpu, Layers, Sparkles, Terminal } from 'lucide-react';
+import { ExternalLink, Github, Cpu, Layers, Sparkles } from 'lucide-react';
 import nexavoiceImg from '../assets/nexavoice.png';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';

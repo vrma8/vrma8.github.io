@@ -11,7 +11,6 @@ import {
   Linkedin, 
   Copy, 
   Check, 
-  Sparkles,
   Clock,
   ArrowUpRight
 } from 'lucide-react';
