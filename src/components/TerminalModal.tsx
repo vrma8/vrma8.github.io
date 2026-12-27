@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { projects } from './Projects';
+import { certifications } from './Certifications';
 import { Terminal as TerminalIcon, X, Maximize2, Minimize2, CornerDownLeft } from 'lucide-react';
 
 interface TerminalModalProps {
@@ -24,6 +26,8 @@ const COMMANDS = [
   'whoami',
   'clear',
   'sudo',
+  'neofetch',
+  'open',
   'exit'
 ];
 
@@ -104,6 +108,8 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
               <div><span className="text-black dark:text-white font-bold">contact</span> - Email, socials & communication</div>
               <div><span className="text-black dark:text-white font-bold">resume</span> - Open verified PDF resume</div>
               <div><span className="text-black dark:text-white font-bold">whoami</span> - Inspect active session identity</div>
+              <div><span className="text-black dark:text-white font-bold">neofetch</span> - System summary</div>
+              <div><span className="text-black dark:text-white font-bold">open &lt;section&gt;</span> - Jump to a section</div>
               <div><span className="text-black dark:text-white font-bold">clear</span> - Flush terminal buffer</div>
               <div><span className="text-black dark:text-white font-bold">exit</span> - Close terminal shell</div>
             </div>
@@ -138,24 +144,14 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
 
       case 'projects':
         output = (
-          <div className="space-y-2 py-1">
-            <p className="font-semibold text-black dark:text-white">Engineering Highlights:</p>
-            <div className="space-y-2 text-xs">
-              <div className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
-                <p className="font-bold text-white">01. NexaVoice - AI Multi-Model Audio Synthesis & Intelligence</p>
-                <p className="text-neutral-400">Next.js 14, Web Audio API, Gemini Flash, Whisper, Supabase</p>
-                <a href="#projects" onClick={onClose} className="text-neutral-300 hover:text-white underline mt-1 inline-block">
-                  &gt; Jump to project card
-                </a>
+          <div className="space-y-2 py-1 text-xs">
+            {projects.map((p) => (
+              <div key={p.id} className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
+                <p className="font-bold text-white">{p.tag}. {p.title}</p>
+                <p className="text-neutral-400">{p.summary}</p>
+                <a href={p.github} target="_blank" rel="noreferrer" className="text-emerald-400 underline">&gt; View on GitHub</a>
               </div>
-              <div className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
-                <p className="font-bold text-white">02. vrma8.github.io - High-Performance Monochromatic Cyber Portfolio</p>
-                <p className="text-neutral-400">React 19, TypeScript, Tailwind CSS v4, Motion</p>
-                <a href="https://github.com/vrma8/vrma8.github.io" target="_blank" rel="noreferrer" className="text-neutral-300 hover:text-white underline mt-1 inline-block">
-                  &gt; View on GitHub
-                </a>
-              </div>
-            </div>
+            ))}
           </div>
         );
         break;
@@ -163,16 +159,34 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
       case 'certifications':
         output = (
           <div className="space-y-1.5 py-1 text-xs text-neutral-300">
-            <p className="font-semibold text-black dark:text-white text-sm">Verified Credentials:</p>
-            <p>• <span className="font-semibold text-white">Web Development Fundamentals</span> — IBM SkillsBuild</p>
-            <p>• <span className="font-semibold text-white">Foundations of Cybersecurity</span> — Google (Coursera)</p>
-            <p>• <span className="font-semibold text-white">Play It Safe: Manage Security Risks</span> — Google (Coursera)</p>
-            <p>• <span className="font-semibold text-white">Connect & Protect: Networks & Network Security</span> — Google</p>
-            <p>• <span className="font-semibold text-white">Linux & SQL Tools</span> — Google (Coursera)</p>
-            <p>• <span className="font-semibold text-white">Introduction to Programming with Python</span> — CS50x Harvard</p>
+            {certifications.map((c) => (
+              <p key={c.id}>• <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="font-semibold text-white underline">{c.title}</a> — {c.issuer}</p>
+            ))}
           </div>
         );
         break;
+
+      case 'neofetch':
+        output = (
+          <div className="text-xs space-y-0.5 py-1">
+            <p className="text-emerald-400 font-bold">ravi@vrma8</p>
+            <p>school: NIT Hamirpur, CSE (2024–2028)</p>
+            <p>kernel: Agentic OS (x86_64)</p>
+            <p>shell: React 19 + TypeScript</p>
+            <p>rank: Top 3% on TryHackMe</p>
+          </div>
+        );
+        break;
+
+      case 'open': {
+        const section = document.getElementById(parts[1]?.toLowerCase() ?? '');
+        if (section) {
+          onClose();
+          section.scrollIntoView({ behavior: 'smooth' });
+        }
+        output = <p className="text-xs text-neutral-400">usage: open about | projects | skills | certifications | contact</p>;
+        break;
+      }
 
       case 'contact':
         output = (

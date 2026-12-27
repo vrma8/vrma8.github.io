@@ -1,6 +1,6 @@
 import { Menu, X, Terminal } from 'lucide-react';
 import { Button } from './ui/button';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 
 interface HeaderProps {
@@ -9,6 +9,17 @@ interface HeaderProps {
 
 export function Header({ onOpenTerminal }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
 
   const navItems = [
     { label: 'About', href: '#about' },
@@ -54,7 +65,8 @@ export function Header({ onOpenTerminal }: HeaderProps) {
                 >
                   <motion.a
                     href={item.href}
-                    className="text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors font-mono text-sm relative group"
+                    aria-current={active === item.href ? 'true' : undefined}
+                    className={`${active === item.href ? 'text-emerald-400' : 'text-neutral-400 hover:text-white'} transition-colors font-mono text-sm relative group`}
                     whileHover={{ scale: 1.05 }}
                   >
                     <span className="relative z-10">{item.label}</span>

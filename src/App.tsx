@@ -7,7 +7,12 @@ import { Skills } from './components/Skills';
 import { Certifications } from './components/Certifications';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { MatrixRain } from './components/MatrixRain';
+import { GridField } from './components/GridField';
+import { BootSequence } from './components/BootSequence';
+import { TechMarquee } from './components/TechMarquee';
+import { ScrollProgress } from './components/ScrollProgress';
+import { MotionConfig } from 'motion/react';
+import { Toaster } from 'sonner';
 import { ThemeProvider } from './components/ThemeProvider';
 import { TerminalModal } from './components/TerminalModal';
 import { CyberHUD } from './components/CyberHUD';
@@ -30,12 +35,17 @@ export default function App() {
 
   return (
     <ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <BootSequence />
+      <ScrollProgress />
+      <Toaster theme="dark" position="bottom-right" />
       <div className="min-h-screen bg-white dark:bg-black text-black dark:text-white relative overflow-hidden">
-        <MatrixRain />
+        <GridField />
         <div className="relative z-10">
           <Header onOpenTerminal={() => setIsTerminalOpen(true)} />
           <main>
             <Hero onOpenTerminal={() => setIsTerminalOpen(true)} />
+            <TechMarquee />
             <About />
             <Projects />
             <Skills />
@@ -54,6 +64,7 @@ export default function App() {
           onClose={() => setIsTerminalOpen(false)} 
         />
       </div>
+    </MotionConfig>
     </ThemeProvider>
   );
 }

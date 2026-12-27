@@ -3,6 +3,45 @@
 @import 'tw-animate-css';
 @import './styles/globals.css';
 
+@theme {
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 64px; }
+::selection { background: #34d399; color: #000; }
+
+[data-slot='card'] { position: relative; }
+[data-slot='card']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(52 211 153 / 0.13), transparent 70%);
+}
+[data-slot='card']:hover::after { opacity: 1; }
+
+.name-shine {
+  background: linear-gradient(100deg, #fff 35%, #34d399 50%, #fff 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+.marquee { animation: marquee 35s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee, .name-shine { animation: none; }
+}
+
 @layer base {
   html, body, #root { min-height: 100vh; height: 100%; margin: 0; }
 }

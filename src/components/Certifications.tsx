@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { motion } from 'motion/react';
-import { BinaryRain } from './BinaryRain';
 
 interface Certification {
   id: number;
@@ -20,7 +19,7 @@ interface Certification {
   verifyUrl: string;
 }
 
-const certifications: Certification[] = [
+export const certifications: Certification[] = [
   {
     id: 1,
     title: 'Web Application Pentesting',
@@ -105,14 +104,12 @@ export function Certifications() {
   return (
     <motion.section 
       id="certifications" 
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-gray-50 to-white dark:from-black dark:via-neutral-950 dark:to-black relative overflow-hidden"
+      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8 }}
     >
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
 
       {/* Ambient background glows */}
       <div className="absolute top-1/3 left-10 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
@@ -144,9 +141,9 @@ export function Certifications() {
           <div className="flex items-center justify-center gap-2 mt-8 flex-wrap font-mono text-xs">
             {[
               { id: 'all', label: `All (${certifications.length})` },
-              { id: 'security', label: 'Security & Pentesting (3)' },
-              { id: 'networking', label: 'Networking (1)' },
-              { id: 'programming', label: 'Programming (2)' },
+              { id: 'Security', label: 'Security & Pentesting (3)' },
+              { id: 'Networking', label: 'Networking (1)' },
+              { id: 'Programming', label: 'Programming (2)' },
             ].map((tab) => (
               <button
                 key={tab.id}

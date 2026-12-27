@@ -4,9 +4,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { motion } from 'motion/react';
-import { BinaryRain } from './BinaryRain';
 
-const projects = [
+export const projects = [
   {
     id: 1,
     tag: "01",
@@ -170,14 +169,12 @@ export function Projects() {
   return (
     <motion.section 
       id="projects" 
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-black dark:via-neutral-950 dark:to-black relative overflow-hidden"
+      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8 }}
     >
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
       
       <div className="max-w-6xl mx-auto relative z-10">
         {/* ===== SECTION HEADER ===== */}
@@ -194,9 +191,9 @@ export function Projects() {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-bold font-mono tracking-tight text-black dark:text-white">
-            <span className="text-neutral-400 dark:text-neutral-600">&lt;</span>
+            <span className="text-emerald-500">&lt;</span>
             <span>Projects</span>
-            <span className="text-neutral-400 dark:text-neutral-600"> /&gt;</span>
+            <span className="text-emerald-500"> /&gt;</span>
           </h2>
           <p className="text-neutral-500 font-mono text-sm sm:text-base mt-2 max-w-xl mx-auto">
             <span>// Open-source kernels, AI platforms, and technical architecture</span>

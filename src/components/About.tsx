@@ -1,7 +1,6 @@
 import { GraduationCap, Briefcase, Award, Terminal, Code2, MapPin, Calendar, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { motion } from 'motion/react';
-import { BinaryRain } from './BinaryRain';
 
 export function About() {
   const educationItems = [
@@ -68,14 +67,12 @@ export function About() {
   return (
     <motion.section 
       id="about" 
-      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-black dark:via-neutral-950 dark:to-black"
+      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8 }}
     >
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
 
       {/* Subtle ambient glows */}
       <div className="absolute top-20 left-10 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
@@ -96,9 +93,9 @@ export function About() {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-bold font-mono tracking-tight text-black dark:text-white">
-            <span className="text-neutral-400 dark:text-neutral-600">&lt;</span>
+            <span className="text-emerald-500">&lt;</span>
             <span>About Me</span>
-            <span className="text-neutral-400 dark:text-neutral-600"> /&gt;</span>
+            <span className="text-emerald-500"> /&gt;</span>
           </h2>
           <p className="text-neutral-500 font-mono text-sm sm:text-base mt-2 max-w-xl mx-auto">
             <span>// Academic journey, key leadership roles, and technical milestones</span>

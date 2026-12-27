@@ -3,8 +3,8 @@ import { Button } from "./ui/button";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import type { MouseEvent } from "react";
 import { motion } from "motion/react";
+import { TypedStatus } from "./TypedStatus";
 import profileIMG from "../assets/ravi.jpg";
-import { BinaryRain } from "./BinaryRain";
 
 interface HeroProps {
   onOpenTerminal?: () => void;
@@ -60,7 +60,7 @@ function InteractiveCyberText({ text }: { text: string }) {
       className="inline-block cursor-pointer select-none group"
       title="Click or hover to decrypt"
     >
-      <span className="text-black dark:text-white font-bold font-mono tracking-tight group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors">
+      <span className="name-shine font-bold font-mono tracking-tight">
         {displayText}
       </span>
       {isScrambling && (
@@ -117,13 +117,13 @@ export function Hero({ onOpenTerminal }: HeroProps) {
   };
 
   // Calculate transform values based on scroll position
-  const translateY = -scrollY * 0.4;
-  const opacity = Math.max(0, 1 - scrollY / 700);
+  // Parallax only on wide screens; on phones the hero is taller than the viewport
+  const parallax = typeof window !== "undefined" && window.innerWidth >= 1024;
+  const translateY = parallax ? -scrollY * 0.4 : 0;
+  const opacity = parallax ? Math.max(0, 1 - scrollY / 700) : 1;
 
   return (
-    <section id="hero" className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative overflow-hidden bg-white dark:bg-black">
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
+    <section id="hero" className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative overflow-hidden">
 
       {/* Radial gradient overlays */}
       <div className="absolute inset-0 pointer-events-none">
@@ -218,6 +218,8 @@ export function Hero({ onOpenTerminal }: HeroProps) {
               </span>
             </div>
           </motion.div>
+
+          <TypedStatus />
 
           {/* Description */}
           <motion.p 

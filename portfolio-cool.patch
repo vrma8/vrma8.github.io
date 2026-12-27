@@ -1,0 +1,1003 @@
+From 3b55ed817593f707d64b2383c06c7aa456389085 Mon Sep 17 00:00:00 2001
+From: AI Assistant <assistant@example.invalid>
+Date: Sun, 27 Dec 2026 13:11:32 +0000
+Subject: [PATCH] feat: boot intro, reactive grid, spotlight cards, typed
+ status; fix cert filter, toasts and CLI data
+
+---
+ index.html                        |   3 +-
+ src/App.tsx                       |  15 +++-
+ src/components/About.tsx          |   9 +-
+ src/components/BinaryRain.tsx     | 144 ------------------------------
+ src/components/BootSequence.tsx   |  55 ++++++++++++
+ src/components/Certifications.tsx |  13 ++-
+ src/components/Contact.tsx        |   7 +-
+ src/components/GridField.tsx      |  86 ++++++++++++++++++
+ src/components/Header.tsx         |  16 +++-
+ src/components/Hero.tsx           |  16 ++--
+ src/components/MatrixRain.tsx     |  67 --------------
+ src/components/Projects.tsx       |  11 +--
+ src/components/ScrollProgress.tsx |  12 +++
+ src/components/Skills.tsx         |   5 +-
+ src/components/TechMarquee.tsx    |  19 ++++
+ src/components/TerminalModal.tsx  |  62 ++++++++-----
+ src/components/TypedStatus.tsx    |  36 ++++++++
+ src/index.css                     |  39 ++++++++
+ 18 files changed, 338 insertions(+), 277 deletions(-)
+ delete mode 100644 src/components/BinaryRain.tsx
+ create mode 100644 src/components/BootSequence.tsx
+ create mode 100644 src/components/GridField.tsx
+ delete mode 100644 src/components/MatrixRain.tsx
+ create mode 100644 src/components/ScrollProgress.tsx
+ create mode 100644 src/components/TechMarquee.tsx
+ create mode 100644 src/components/TypedStatus.tsx
+
+diff --git a/index.html b/index.html
+index ab25ed9..28bc178 100644
+--- a/index.html
++++ b/index.html
+@@ -4,7 +4,8 @@
+     <head>
+       <meta charset="UTF-8" />
+       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-      <title>Portfolio | R K Verma</title>
++      <title>Ravi Kumar Verma | Systems &amp; Security</title>
++      <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+       
+       <!-- Security Headers -->
+       <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.techspot.com https://avatars.githubusercontent.com; connect-src 'self' https://api.counterapi.dev https://api.web3forms.com https://formsubmit.co;" />
+diff --git a/src/App.tsx b/src/App.tsx
+index 9b69657..b3e77db 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -7,7 +7,12 @@ import { Skills } from './components/Skills';
+ import { Certifications } from './components/Certifications';
+ import { Contact } from './components/Contact';
+ import { Footer } from './components/Footer';
+-import { MatrixRain } from './components/MatrixRain';
++import { GridField } from './components/GridField';
++import { BootSequence } from './components/BootSequence';
++import { TechMarquee } from './components/TechMarquee';
++import { ScrollProgress } from './components/ScrollProgress';
++import { MotionConfig } from 'motion/react';
++import { Toaster } from 'sonner';
+ import { ThemeProvider } from './components/ThemeProvider';
+ import { TerminalModal } from './components/TerminalModal';
+ import { CyberHUD } from './components/CyberHUD';
+@@ -30,12 +35,17 @@ export default function App() {
+ 
+   return (
+     <ThemeProvider>
++    <MotionConfig reducedMotion="user">
++      <BootSequence />
++      <ScrollProgress />
++      <Toaster theme="dark" position="bottom-right" />
+       <div className="min-h-screen bg-white dark:bg-black text-black dark:text-white relative overflow-hidden">
+-        <MatrixRain />
++        <GridField />
+         <div className="relative z-10">
+           <Header onOpenTerminal={() => setIsTerminalOpen(true)} />
+           <main>
+             <Hero onOpenTerminal={() => setIsTerminalOpen(true)} />
++            <TechMarquee />
+             <About />
+             <Projects />
+             <Skills />
+@@ -54,6 +64,7 @@ export default function App() {
+           onClose={() => setIsTerminalOpen(false)} 
+         />
+       </div>
++    </MotionConfig>
+     </ThemeProvider>
+   );
+ }
+diff --git a/src/components/About.tsx b/src/components/About.tsx
+index 03829ac..a34c65b 100644
+--- a/src/components/About.tsx
++++ b/src/components/About.tsx
+@@ -1,7 +1,6 @@
+ import { GraduationCap, Briefcase, Award, Terminal, Code2, MapPin, Calendar, Sparkles } from 'lucide-react';
+ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+ import { motion } from 'motion/react';
+-import { BinaryRain } from './BinaryRain';
+ 
+ export function About() {
+   const educationItems = [
+@@ -68,14 +67,12 @@ export function About() {
+   return (
+     <motion.section 
+       id="about" 
+-      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-black dark:via-neutral-950 dark:to-black"
++      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+       initial={{ opacity: 0 }}
+       whileInView={{ opacity: 1 }}
+       viewport={{ once: true, margin: "-80px" }}
+       transition={{ duration: 0.8 }}
+     >
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
+ 
+       {/* Subtle ambient glows */}
+       <div className="absolute top-20 left-10 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
+@@ -96,9 +93,9 @@ export function About() {
+           </div>
+ 
+           <h2 className="text-3xl sm:text-5xl font-bold font-mono tracking-tight text-black dark:text-white">
+-            <span className="text-neutral-400 dark:text-neutral-600">&lt;</span>
++            <span className="text-emerald-500">&lt;</span>
+             <span>About Me</span>
+-            <span className="text-neutral-400 dark:text-neutral-600"> /&gt;</span>
++            <span className="text-emerald-500"> /&gt;</span>
+           </h2>
+           <p className="text-neutral-500 font-mono text-sm sm:text-base mt-2 max-w-xl mx-auto">
+             <span>// Academic journey, key leadership roles, and technical milestones</span>
+diff --git a/src/components/BinaryRain.tsx b/src/components/BinaryRain.tsx
+deleted file mode 100644
+index e7648ef..0000000
+--- a/src/components/BinaryRain.tsx
++++ /dev/null
+@@ -1,144 +0,0 @@
+-import { useEffect, useRef } from 'react';
+-import { useTheme } from './ThemeProvider';
+-
+-
+-export function BinaryRain() {
+-  const canvasRef = useRef<HTMLCanvasElement>(null);
+-  const { theme } = useTheme();
+-
+-  useEffect(() => {
+-    const canvas = canvasRef.current;
+-    if (!canvas) return;
+-
+-    const ctx = canvas.getContext('2d');
+-    if (!ctx) return;
+-
+-    // Set canvas size to full window
+-    canvas.width = window.innerWidth;
+-    canvas.height = window.innerHeight;
+-
+-    // Binary characters: only 0s and 1s
+-    const binary = "01";
+-    
+-    // Font size controls density of rain
+-    // Smaller = more columns, denser effect
+-    const fontSize = 14;
+-    
+-    // Calculate number of columns based on canvas width
+-    const columns = canvas.width / fontSize;
+-    
+-    // Array to track position of each column's drop
+-    const drops: number[] = [];
+-
+-    // Initialize drops at random positions above the screen
+-    for (let x = 0; x < columns; x++) {
+-      drops[x] = Math.random() * -100; // Start above viewport
+-    }
+-
+-    // Main drawing function
+-    function draw() {
+-      if (!ctx || !canvas) return;
+-      
+-      // Create fade trail effect - different for light/dark mode
+-      // Lower alpha value = longer trails
+-      if (theme === 'dark') {
+-        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+-      } else {
+-        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+-      }
+-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+-
+-      // Set text color based on theme
+-      // Monochrome: subtle white in dark mode, subtle black in light mode
+-      ctx.fillStyle = theme === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.25)';
+-      ctx.font = fontSize + 'px monospace';
+-
+-      // Draw each column
+-      for (let i = 0; i < drops.length; i++) {
+-        // Pick random binary character (0 or 1)
+-        const text = binary[Math.floor(Math.random() * binary.length)];
+-        
+-        // Draw the character
+-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+-
+-        // Reset drop to top when it reaches bottom
+-        // Math.random() > 0.975 adds randomness (97.5% chance to reset)
+-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+-          drops[i] = 0;
+-        }
+-        
+-        // Move drop down
+-        drops[i]++;
+-      }
+-    }
+-
+-    // Animation speed: lower = faster, higher = slower
+-    const interval = setInterval(draw, 35);
+-
+-    // Handle window resize
+-    const handleResize = () => {
+-      canvas.width = window.innerWidth;
+-      canvas.height = window.innerHeight;
+-    };
+-
+-    window.addEventListener('resize', handleResize);
+-
+-    // Cleanup on unmount
+-    return () => {
+-      clearInterval(interval);
+-      window.removeEventListener('resize', handleResize);
+-    };
+-  }, [theme]);
+-
+-  return (
+-    <canvas
+-      ref={canvasRef}
+-      // fixed: stays in place while scrolling
+-      // opacity-10: very subtle (10% opacity)
+-      // pointer-events-none: clicks pass through
+-      // z-0: behind content
+-      className="fixed top-0 left-0 w-full h-full pointer-events-none opacity-10 z-0"
+-    />
+-  );
+-}
+-
+-/* 
+-===== CUSTOMIZATION GUIDE =====
+-
+-CHANGE SPEED:
+-- Line 80: Change interval value
+-  - Lower = Faster (e.g., 25)
+-  - Higher = Slower (e.g., 50)
+-  - Current: 35
+-
+-CHANGE VISIBILITY:
+-- Line 107: Change opacity-10
+-  - opacity-5: Very subtle
+-  - opacity-10: Subtle (current)
+-  - opacity-20: More visible
+-  - opacity-30: Very visible
+-
+-CHANGE COLOR:
+-- Line 68: Change fillStyle color
+-  - '#00ff41': Kali green (current)
+-  - '#00ffff': Cyan
+-  - '#ffffff': White
+-  - Any hex color
+-
+-CHANGE DENSITY:
+-- Line 32: Change fontSize
+-  - Smaller font = More columns = Denser
+-  - Larger font = Fewer columns = Sparse
+-  - Current: 14
+-
+-CHANGE TRAIL LENGTH:
+-- Line 65: Change alpha in rgba(0, 0, 0, 0.05)
+-  - Lower alpha (0.02) = Longer trails
+-  - Higher alpha (0.1) = Shorter trails
+-  - Current: 0.05
+-
+-ADD CYAN BINARY (Alternate colors):
+-Replace line 68 with:
+-  ctx.fillStyle = Math.random() > 0.5 ? '#00ff41' : '#00ffff';
+-This will randomly use green OR cyan for each character
+-*/
+\ No newline at end of file
+diff --git a/src/components/BootSequence.tsx b/src/components/BootSequence.tsx
+new file mode 100644
+index 0000000..df8e356
+--- /dev/null
++++ b/src/components/BootSequence.tsx
+@@ -0,0 +1,55 @@
++import { useEffect, useState } from 'react';
++
++const LINES = [
++  'booting vrma8.github.io ...',
++  '[ ok ] mounting /projects',
++  '[ ok ] loading security modules',
++  '[ ok ] starting interactive shell',
++  'access granted. welcome.',
++];
++
++function shouldBoot() {
++  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
++  return !sessionStorage.getItem('booted');
++}
++
++export function BootSequence() {
++  const [visible, setVisible] = useState(shouldBoot);
++  const [count, setCount] = useState(1);
++
++  useEffect(() => {
++    if (!visible) return;
++    const done = () => {
++      sessionStorage.setItem('booted', '1');
++      setVisible(false);
++    };
++    const tick = setInterval(() => setCount((c) => c + 1), 260);
++    const end = setTimeout(done, 1700);
++    window.addEventListener('keydown', done);
++    return () => {
++      clearInterval(tick);
++      clearTimeout(end);
++      window.removeEventListener('keydown', done);
++    };
++  }, [visible]);
++
++  if (!visible) return null;
++
++  return (
++    <div
++      className="fixed inset-0 z-[100] bg-black flex items-center justify-center p-6 font-mono text-sm cursor-pointer"
++      onClick={() => {
++        sessionStorage.setItem('booted', '1');
++        setVisible(false);
++      }}
++    >
++      <div className="w-full max-w-md space-y-1 text-neutral-300">
++        {LINES.slice(0, count).map((line) => (
++          <p key={line} className={line.startsWith('access') ? 'text-emerald-400 font-bold' : ''}>{line}</p>
++        ))}
++        <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse" />
++        <p className="pt-6 text-xs text-neutral-600">click or press any key to skip</p>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/Certifications.tsx b/src/components/Certifications.tsx
+index 935606b..b30eb50 100644
+--- a/src/components/Certifications.tsx
++++ b/src/components/Certifications.tsx
+@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+ import { Button } from './ui/button';
+ import { Badge } from './ui/badge';
+ import { motion } from 'motion/react';
+-import { BinaryRain } from './BinaryRain';
+ 
+ interface Certification {
+   id: number;
+@@ -20,7 +19,7 @@ interface Certification {
+   verifyUrl: string;
+ }
+ 
+-const certifications: Certification[] = [
++export const certifications: Certification[] = [
+   {
+     id: 1,
+     title: 'Web Application Pentesting',
+@@ -105,14 +104,12 @@ export function Certifications() {
+   return (
+     <motion.section 
+       id="certifications" 
+-      className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-gray-50 to-white dark:from-black dark:via-neutral-950 dark:to-black relative overflow-hidden"
++      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+       initial={{ opacity: 0 }}
+       whileInView={{ opacity: 1 }}
+       viewport={{ once: true, margin: "-80px" }}
+       transition={{ duration: 0.8 }}
+     >
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
+ 
+       {/* Ambient background glows */}
+       <div className="absolute top-1/3 left-10 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
+@@ -144,9 +141,9 @@ export function Certifications() {
+           <div className="flex items-center justify-center gap-2 mt-8 flex-wrap font-mono text-xs">
+             {[
+               { id: 'all', label: `All (${certifications.length})` },
+-              { id: 'security', label: 'Security & Pentesting (3)' },
+-              { id: 'networking', label: 'Networking (1)' },
+-              { id: 'programming', label: 'Programming (2)' },
++              { id: 'Security', label: 'Security & Pentesting (3)' },
++              { id: 'Networking', label: 'Networking (1)' },
++              { id: 'Programming', label: 'Programming (2)' },
+             ].map((tab) => (
+               <button
+                 key={tab.id}
+diff --git a/src/components/Contact.tsx b/src/components/Contact.tsx
+index d1a3ffe..c2b2b6a 100644
+--- a/src/components/Contact.tsx
++++ b/src/components/Contact.tsx
+@@ -22,7 +22,6 @@ import { Input } from './ui/input';
+ import { Textarea } from './ui/textarea';
+ import { Label } from './ui/label';
+ import { motion } from 'motion/react';
+-import { BinaryRain } from './BinaryRain';
+ 
+ export function Contact() {
+   const [isSubmitting, setIsSubmitting] = useState(false);
+@@ -88,14 +87,12 @@ export function Contact() {
+   return (
+     <motion.section 
+       id="contact" 
+-      className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black relative overflow-hidden"
++      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+       initial={{ opacity: 0 }}
+       whileInView={{ opacity: 1 }}
+       viewport={{ once: true, margin: "-80px" }}
+       transition={{ duration: 0.8 }}
+     >
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
+ 
+       {/* Subtle ambient lighting */}
+       <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
+@@ -147,7 +144,7 @@ export function Contact() {
+                 </span>
+               </div>
+               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
+-                Currently pursuing B.Tech CSE at NIT Hamirpur. Actively seeking Summer 2025/2026 internships, research positions, and systems challenges.
++                Currently pursuing B.Tech CSE at NIT Hamirpur. Actively seeking internships, research positions, and systems challenges.
+               </p>
+               <div className="flex items-center gap-2 text-xs text-neutral-500 pt-2 border-t border-neutral-100 dark:border-neutral-900">
+                 <Clock className="w-3.5 h-3.5" />
+diff --git a/src/components/GridField.tsx b/src/components/GridField.tsx
+new file mode 100644
+index 0000000..b30fbe2
+--- /dev/null
++++ b/src/components/GridField.tsx
+@@ -0,0 +1,86 @@
++import { useEffect, useRef } from 'react';
++
++const GAP = 30;
++const REACH = 190;
++
++/** One fixed canvas of bits that light up around the cursor, with a slow scan wave. */
++export function GridField() {
++  const ref = useRef<HTMLCanvasElement>(null);
++
++  useEffect(() => {
++    const canvas = ref.current;
++    const ctx = canvas?.getContext('2d');
++    if (!canvas || !ctx) return;
++    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
++    let w = 0;
++    let h = 0;
++    let frame = 0;
++    let last = 0;
++    const mouse = { x: -999, y: -999 };
++
++    const draw = (t: number) => {
++      ctx.clearRect(0, 0, w, h);
++      ctx.font = '11px monospace';
++      const wave = still ? -999 : ((t / 9) % (h + 600)) - 300;
++      for (let x = GAP / 2; x < w; x += GAP) {
++        for (let y = GAP / 2; y < h; y += GAP) {
++          const near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / REACH);
++          const scan = Math.max(0, 1 - Math.abs(y - wave) / 90);
++          const glow = Math.max(near, scan * 0.35);
++          ctx.fillStyle = glow > 0.02
++            ? `rgba(52, 211, 153, ${0.1 + glow * 0.7})`
++            : 'rgba(255, 255, 255, 0.09)';
++          if (near > 0.12) {
++            const bit = (Math.abs(Math.floor(Math.sin(x * 12.9 + y * 78.2) * 43758 + t / 400)) % 2).toString();
++            ctx.fillText(bit, x - 3, y + 4);
++          } else {
++            ctx.fillRect(x, y, 1.5, 1.5);
++          }
++        }
++      }
++    };
++
++    const loop = (t: number) => {
++      // ~30fps is plenty for a background
++      if (t - last > 32) {
++        draw(t);
++        last = t;
++      }
++      frame = requestAnimationFrame(loop);
++    };
++
++    const resize = () => {
++      const dpr = Math.min(window.devicePixelRatio || 1, 2);
++      w = window.innerWidth;
++      h = window.innerHeight;
++      canvas.width = w * dpr;
++      canvas.height = h * dpr;
++      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
++      draw(0);
++    };
++
++    // Also feeds the card spotlight effect
++    const move = (e: PointerEvent) => {
++      mouse.x = e.clientX;
++      mouse.y = e.clientY;
++      const card = (e.target as Element).closest?.('[data-slot="card"]') as HTMLElement | null;
++      if (card) {
++        const r = card.getBoundingClientRect();
++        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
++        card.style.setProperty('--my', `${e.clientY - r.top}px`);
++      }
++    };
++
++    resize();
++    if (!still) frame = requestAnimationFrame(loop);
++    window.addEventListener('resize', resize);
++    window.addEventListener('pointermove', move);
++    return () => {
++      cancelAnimationFrame(frame);
++      window.removeEventListener('resize', resize);
++      window.removeEventListener('pointermove', move);
++    };
++  }, []);
++
++  return <canvas ref={ref} aria-hidden className="fixed inset-0 w-full h-full pointer-events-none z-0" />;
++}
+diff --git a/src/components/Header.tsx b/src/components/Header.tsx
+index 8d82580..336f020 100644
+--- a/src/components/Header.tsx
++++ b/src/components/Header.tsx
+@@ -1,6 +1,6 @@
+ import { Menu, X, Terminal } from 'lucide-react';
+ import { Button } from './ui/button';
+-import { useState } from 'react';
++import { useState, useEffect } from 'react';
+ import { motion } from 'motion/react';
+ 
+ interface HeaderProps {
+@@ -10,6 +10,17 @@ interface HeaderProps {
+ export function Header({ onOpenTerminal }: HeaderProps) {
+   const [isMenuOpen, setIsMenuOpen] = useState(false);
+ 
++  const [active, setActive] = useState('');
++
++  useEffect(() => {
++    const observer = new IntersectionObserver(
++      (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
++      { rootMargin: '-45% 0px -50% 0px' }
++    );
++    document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
++    return () => observer.disconnect();
++  }, []);
++
+   const navItems = [
+     { label: 'About', href: '#about' },
+     { label: 'Projects', href: '#projects' },
+@@ -54,7 +65,8 @@ export function Header({ onOpenTerminal }: HeaderProps) {
+                 >
+                   <motion.a
+                     href={item.href}
+-                    className="text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors font-mono text-sm relative group"
++                    aria-current={active === item.href ? 'true' : undefined}
++                    className={`${active === item.href ? 'text-emerald-400' : 'text-neutral-400 hover:text-white'} transition-colors font-mono text-sm relative group`}
+                     whileHover={{ scale: 1.05 }}
+                   >
+                     <span className="relative z-10">{item.label}</span>
+diff --git a/src/components/Hero.tsx b/src/components/Hero.tsx
+index ab16881..56e4f37 100644
+--- a/src/components/Hero.tsx
++++ b/src/components/Hero.tsx
+@@ -3,8 +3,8 @@ import { Button } from "./ui/button";
+ import { useState, useEffect, useMemo, useCallback } from "react";
+ import type { MouseEvent } from "react";
+ import { motion } from "motion/react";
++import { TypedStatus } from "./TypedStatus";
+ import profileIMG from "../assets/ravi.jpg";
+-import { BinaryRain } from "./BinaryRain";
+ 
+ interface HeroProps {
+   onOpenTerminal?: () => void;
+@@ -60,7 +60,7 @@ function InteractiveCyberText({ text }: { text: string }) {
+       className="inline-block cursor-pointer select-none group"
+       title="Click or hover to decrypt"
+     >
+-      <span className="text-black dark:text-white font-bold font-mono tracking-tight group-hover:text-neutral-600 dark:group-hover:text-neutral-300 transition-colors">
++      <span className="name-shine font-bold font-mono tracking-tight">
+         {displayText}
+       </span>
+       {isScrambling && (
+@@ -117,13 +117,13 @@ export function Hero({ onOpenTerminal }: HeroProps) {
+   };
+ 
+   // Calculate transform values based on scroll position
+-  const translateY = -scrollY * 0.4;
+-  const opacity = Math.max(0, 1 - scrollY / 700);
++  // Parallax only on wide screens; on phones the hero is taller than the viewport
++  const parallax = typeof window !== "undefined" && window.innerWidth >= 1024;
++  const translateY = parallax ? -scrollY * 0.4 : 0;
++  const opacity = parallax ? Math.max(0, 1 - scrollY / 700) : 1;
+ 
+   return (
+-    <section id="hero" className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative overflow-hidden bg-white dark:bg-black">
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
++    <section id="hero" className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative overflow-hidden">
+ 
+       {/* Radial gradient overlays */}
+       <div className="absolute inset-0 pointer-events-none">
+@@ -219,6 +219,8 @@ export function Hero({ onOpenTerminal }: HeroProps) {
+             </div>
+           </motion.div>
+ 
++          <TypedStatus />
++
+           {/* Description */}
+           <motion.p 
+             className="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 font-mono leading-relaxed max-w-xl"
+diff --git a/src/components/MatrixRain.tsx b/src/components/MatrixRain.tsx
+deleted file mode 100644
+index 23b01c9..0000000
+--- a/src/components/MatrixRain.tsx
++++ /dev/null
+@@ -1,67 +0,0 @@
+-import { useEffect, useRef } from 'react';
+-
+-export function MatrixRain() {
+-  const canvasRef = useRef<HTMLCanvasElement>(null);
+-
+-  useEffect(() => {
+-    const canvas = canvasRef.current;
+-    if (!canvas) return;
+-
+-    const ctx = canvas.getContext('2d');
+-    if (!ctx) return;
+-
+-    canvas.width = window.innerWidth;
+-    canvas.height = window.innerHeight;
+-
+-    const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()";
+-    const fontSize = 14;
+-    const columns = canvas.width / fontSize;
+-    const drops: number[] = [];
+-
+-    for (let x = 0; x < columns; x++) {
+-      drops[x] = Math.random() * -100;
+-    }
+-
+-    function draw() {
+-      if (!ctx || !canvas) return;
+-      
+-      // Dark mode fade trail
+-      ctx.fillStyle = 'rgba(0, 0, 0, 0.20)';
+-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+-
+-      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+-      ctx.font = fontSize + 'px monospace';
+-
+-      for (let i = 0; i < drops.length; i++) {
+-        const text = matrix[Math.floor(Math.random() * matrix.length)];
+-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+-
+-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+-          drops[i] = 0;
+-        }
+-        drops[i]++;
+-      }
+-    }
+-
+-    const interval = setInterval(draw, 35);
+-
+-    const handleResize = () => {
+-      canvas.width = window.innerWidth;
+-      canvas.height = window.innerHeight;
+-    };
+-
+-    window.addEventListener('resize', handleResize);
+-
+-    return () => {
+-      clearInterval(interval);
+-      window.removeEventListener('resize', handleResize);
+-    };
+-  }, []);
+-
+-  return (
+-    <canvas
+-      ref={canvasRef}
+-      className="fixed top-0 left-0 w-full h-full pointer-events-none opacity-10 z-0"
+-    />
+-  );
+-}
+\ No newline at end of file
+diff --git a/src/components/Projects.tsx b/src/components/Projects.tsx
+index dd53feb..9f4aedd 100644
+--- a/src/components/Projects.tsx
++++ b/src/components/Projects.tsx
+@@ -4,9 +4,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card'
+ import { Button } from './ui/button';
+ import { Badge } from './ui/badge';
+ import { motion } from 'motion/react';
+-import { BinaryRain } from './BinaryRain';
+ 
+-const projects = [
++export const projects = [
+   {
+     id: 1,
+     tag: "01",
+@@ -170,14 +169,12 @@ export function Projects() {
+   return (
+     <motion.section 
+       id="projects" 
+-      className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-black dark:via-neutral-950 dark:to-black relative overflow-hidden"
++      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+       initial={{ opacity: 0 }}
+       whileInView={{ opacity: 1 }}
+       viewport={{ once: true, margin: "-80px" }}
+       transition={{ duration: 0.8 }}
+     >
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
+       
+       <div className="max-w-6xl mx-auto relative z-10">
+         {/* ===== SECTION HEADER ===== */}
+@@ -194,9 +191,9 @@ export function Projects() {
+           </div>
+ 
+           <h2 className="text-3xl sm:text-5xl font-bold font-mono tracking-tight text-black dark:text-white">
+-            <span className="text-neutral-400 dark:text-neutral-600">&lt;</span>
++            <span className="text-emerald-500">&lt;</span>
+             <span>Projects</span>
+-            <span className="text-neutral-400 dark:text-neutral-600"> /&gt;</span>
++            <span className="text-emerald-500"> /&gt;</span>
+           </h2>
+           <p className="text-neutral-500 font-mono text-sm sm:text-base mt-2 max-w-xl mx-auto">
+             <span>// Open-source kernels, AI platforms, and technical architecture</span>
+diff --git a/src/components/ScrollProgress.tsx b/src/components/ScrollProgress.tsx
+new file mode 100644
+index 0000000..f5cc070
+--- /dev/null
++++ b/src/components/ScrollProgress.tsx
+@@ -0,0 +1,12 @@
++import { motion, useScroll } from 'motion/react';
++
++export function ScrollProgress() {
++  const { scrollYProgress } = useScroll();
++  return (
++    <motion.div
++      aria-hidden
++      style={{ scaleX: scrollYProgress }}
++      className="fixed top-0 left-0 right-0 h-0.5 bg-emerald-400 origin-left z-[60] shadow-[0_0_10px_#34d399]"
++    />
++  );
++}
+diff --git a/src/components/Skills.tsx b/src/components/Skills.tsx
+index 96e7d88..144273e 100644
+--- a/src/components/Skills.tsx
++++ b/src/components/Skills.tsx
+@@ -23,7 +23,6 @@ import {
+   Sparkles,
+   Braces
+ } from 'lucide-react';
+-import { BinaryRain } from './BinaryRain';
+ 
+ interface SkillItem {
+   name: string;
+@@ -113,14 +112,12 @@ export function Skills() {
+   return (
+     <motion.section 
+       id="skills" 
+-      className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black relative overflow-hidden"
++      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
+       initial={{ opacity: 0 }}
+       whileInView={{ opacity: 1 }}
+       viewport={{ once: true, margin: "-80px" }}
+       transition={{ duration: 0.8 }}
+     >
+-      {/* ===== BINARY RAIN BACKGROUND ===== */}
+-      <BinaryRain />
+ 
+       {/* Subtle ambient lighting */}
+       <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
+diff --git a/src/components/TechMarquee.tsx b/src/components/TechMarquee.tsx
+new file mode 100644
+index 0000000..9a260b9
+--- /dev/null
++++ b/src/components/TechMarquee.tsx
+@@ -0,0 +1,19 @@
++const TECH = ['C', 'x86_64 Assembly', 'Python', 'TypeScript', 'React', 'Next.js', 'PostgreSQL', 'Docker', 'Linux', 'Burp Suite', 'Nmap', 'Wireshark', 'Metasploit', 'WebRTC'];
++
++export function TechMarquee() {
++  return (
++    <div className="relative border-y border-neutral-800 bg-black/60 py-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
++      <div className="marquee flex w-max">
++        {[0, 1].map((copy) => (
++          <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 font-mono text-sm text-neutral-400">
++            {TECH.map((t) => (
++              <li key={t} className="flex items-center gap-8 pr-8 whitespace-nowrap">
++                {t}<span className="text-emerald-500">/</span>
++              </li>
++            ))}
++          </ul>
++        ))}
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/TerminalModal.tsx b/src/components/TerminalModal.tsx
+index 8d2a3a5..124aeac 100644
+--- a/src/components/TerminalModal.tsx
++++ b/src/components/TerminalModal.tsx
+@@ -1,5 +1,7 @@
+ import { useState, useEffect, useRef } from 'react';
+ import { motion, AnimatePresence } from 'motion/react';
++import { projects } from './Projects';
++import { certifications } from './Certifications';
+ import { Terminal as TerminalIcon, X, Maximize2, Minimize2, CornerDownLeft } from 'lucide-react';
+ 
+ interface TerminalModalProps {
+@@ -24,6 +26,8 @@ const COMMANDS = [
+   'whoami',
+   'clear',
+   'sudo',
++  'neofetch',
++  'open',
+   'exit'
+ ];
+ 
+@@ -104,6 +108,8 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
+               <div><span className="text-black dark:text-white font-bold">contact</span> - Email, socials & communication</div>
+               <div><span className="text-black dark:text-white font-bold">resume</span> - Open verified PDF resume</div>
+               <div><span className="text-black dark:text-white font-bold">whoami</span> - Inspect active session identity</div>
++              <div><span className="text-black dark:text-white font-bold">neofetch</span> - System summary</div>
++              <div><span className="text-black dark:text-white font-bold">open &lt;section&gt;</span> - Jump to a section</div>
+               <div><span className="text-black dark:text-white font-bold">clear</span> - Flush terminal buffer</div>
+               <div><span className="text-black dark:text-white font-bold">exit</span> - Close terminal shell</div>
+             </div>
+@@ -138,24 +144,14 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
+ 
+       case 'projects':
+         output = (
+-          <div className="space-y-2 py-1">
+-            <p className="font-semibold text-black dark:text-white">Engineering Highlights:</p>
+-            <div className="space-y-2 text-xs">
+-              <div className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
+-                <p className="font-bold text-white">01. NexaVoice - AI Multi-Model Audio Synthesis & Intelligence</p>
+-                <p className="text-neutral-400">Next.js 14, Web Audio API, Gemini Flash, Whisper, Supabase</p>
+-                <a href="#projects" onClick={onClose} className="text-neutral-300 hover:text-white underline mt-1 inline-block">
+-                  &gt; Jump to project card
+-                </a>
+-              </div>
+-              <div className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
+-                <p className="font-bold text-white">02. vrma8.github.io - High-Performance Monochromatic Cyber Portfolio</p>
+-                <p className="text-neutral-400">React 19, TypeScript, Tailwind CSS v4, Motion</p>
+-                <a href="https://github.com/vrma8/vrma8.github.io" target="_blank" rel="noreferrer" className="text-neutral-300 hover:text-white underline mt-1 inline-block">
+-                  &gt; View on GitHub
+-                </a>
++          <div className="space-y-2 py-1 text-xs">
++            {projects.map((p) => (
++              <div key={p.id} className="p-2 border border-neutral-700 rounded bg-neutral-900/60">
++                <p className="font-bold text-white">{p.tag}. {p.title}</p>
++                <p className="text-neutral-400">{p.summary}</p>
++                <a href={p.github} target="_blank" rel="noreferrer" className="text-emerald-400 underline">&gt; View on GitHub</a>
+               </div>
+-            </div>
++            ))}
+           </div>
+         );
+         break;
+@@ -163,17 +159,35 @@ export function TerminalModal({ isOpen, onClose }: TerminalModalProps) {
+       case 'certifications':
+         output = (
+           <div className="space-y-1.5 py-1 text-xs text-neutral-300">
+-            <p className="font-semibold text-black dark:text-white text-sm">Verified Credentials:</p>
+-            <p>• <span className="font-semibold text-white">Web Development Fundamentals</span> — IBM SkillsBuild</p>
+-            <p>• <span className="font-semibold text-white">Foundations of Cybersecurity</span> — Google (Coursera)</p>
+-            <p>• <span className="font-semibold text-white">Play It Safe: Manage Security Risks</span> — Google (Coursera)</p>
+-            <p>• <span className="font-semibold text-white">Connect & Protect: Networks & Network Security</span> — Google</p>
+-            <p>• <span className="font-semibold text-white">Linux & SQL Tools</span> — Google (Coursera)</p>
+-            <p>• <span className="font-semibold text-white">Introduction to Programming with Python</span> — CS50x Harvard</p>
++            {certifications.map((c) => (
++              <p key={c.id}>• <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="font-semibold text-white underline">{c.title}</a> — {c.issuer}</p>
++            ))}
+           </div>
+         );
+         break;
+ 
++      case 'neofetch':
++        output = (
++          <div className="text-xs space-y-0.5 py-1">
++            <p className="text-emerald-400 font-bold">ravi@vrma8</p>
++            <p>school: NIT Hamirpur, CSE (2024–2028)</p>
++            <p>kernel: Agentic OS (x86_64)</p>
++            <p>shell: React 19 + TypeScript</p>
++            <p>rank: Top 3% on TryHackMe</p>
++          </div>
++        );
++        break;
++
++      case 'open': {
++        const section = document.getElementById(parts[1]?.toLowerCase() ?? '');
++        if (section) {
++          onClose();
++          section.scrollIntoView({ behavior: 'smooth' });
++        }
++        output = <p className="text-xs text-neutral-400">usage: open about | projects | skills | certifications | contact</p>;
++        break;
++      }
++
+       case 'contact':
+         output = (
+           <div className="space-y-1 text-xs text-neutral-300 py-1 font-mono">
+diff --git a/src/components/TypedStatus.tsx b/src/components/TypedStatus.tsx
+new file mode 100644
+index 0000000..02bb7db
+--- /dev/null
++++ b/src/components/TypedStatus.tsx
+@@ -0,0 +1,36 @@
++import { useEffect, useState } from 'react';
++
++const PHRASES = [
++  'building an x86_64 kernel from scratch',
++  'breaking web apps (ethically)',
++  'shipping real-time voice AI',
++  'leading security workshops at SHIELD NITH',
++];
++
++export function TypedStatus() {
++  const [index, setIndex] = useState(0);
++  const [length, setLength] = useState(0);
++  const [deleting, setDeleting] = useState(false);
++  const phrase = PHRASES[index];
++
++  useEffect(() => {
++    const full = !deleting && length === phrase.length;
++    const timer = setTimeout(() => {
++      if (full) setDeleting(true);
++      else if (deleting && length === 0) {
++        setDeleting(false);
++        setIndex((i) => (i + 1) % PHRASES.length);
++      } else setLength((l) => l + (deleting ? -1 : 1));
++    }, full ? 1600 : deleting ? 25 : 55);
++    return () => clearTimeout(timer);
++  }, [length, deleting, phrase]);
++
++  return (
++    <p className="font-mono text-sm sm:text-base text-emerald-400 min-h-[3rem] sm:min-h-[1.5rem]" aria-label={PHRASES.join(', ')}>
++      <span aria-hidden>
++        $ currently: {phrase.slice(0, length)}
++        <span className="inline-block w-2 h-4 ml-0.5 bg-emerald-400 align-middle animate-pulse" />
++      </span>
++    </p>
++  );
++}
+diff --git a/src/index.css b/src/index.css
+index 56cc956..2d00b20 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -3,6 +3,45 @@
+ @import 'tw-animate-css';
+ @import './styles/globals.css';
+ 
++@theme {
++  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
++}
++
++html { scroll-behavior: smooth; }
++section[id] { scroll-margin-top: 64px; }
++::selection { background: #34d399; color: #000; }
++
++[data-slot='card'] { position: relative; }
++[data-slot='card']::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  pointer-events: none;
++  opacity: 0;
++  transition: opacity 0.3s;
++  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(52 211 153 / 0.13), transparent 70%);
++}
++[data-slot='card']:hover::after { opacity: 1; }
++
++.name-shine {
++  background: linear-gradient(100deg, #fff 35%, #34d399 50%, #fff 65%) 0 0 / 250% 100%;
++  -webkit-background-clip: text;
++  background-clip: text;
++  color: transparent;
++  animation: shine 5s linear infinite;
++}
++@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
++
++.marquee { animation: marquee 35s linear infinite; }
++.marquee:hover { animation-play-state: paused; }
++@keyframes marquee { to { transform: translateX(-50%); } }
++
++@media (prefers-reduced-motion: reduce) {
++  html { scroll-behavior: auto; }
++  .marquee, .name-shine { animation: none; }
++}
++
+ @layer base {
+   html, body, #root { min-height: 100vh; height: 100%; margin: 0; }
+ }
+-- 
+2.39.5
+

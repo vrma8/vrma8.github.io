@@ -22,7 +22,6 @@ import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { motion } from 'motion/react';
-import { BinaryRain } from './BinaryRain';
 
 export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,14 +87,12 @@ export function Contact() {
   return (
     <motion.section 
       id="contact" 
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black relative overflow-hidden"
+      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8 }}
     >
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
 
       {/* Subtle ambient lighting */}
       <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
@@ -147,7 +144,7 @@ export function Contact() {
                 </span>
               </div>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-                Currently pursuing B.Tech CSE at NIT Hamirpur. Actively seeking Summer 2025/2026 internships, research positions, and systems challenges.
+                Currently pursuing B.Tech CSE at NIT Hamirpur. Actively seeking internships, research positions, and systems challenges.
               </p>
               <div className="flex items-center gap-2 text-xs text-neutral-500 pt-2 border-t border-neutral-100 dark:border-neutral-900">
                 <Clock className="w-3.5 h-3.5" />

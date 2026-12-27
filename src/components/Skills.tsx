@@ -23,7 +23,6 @@ import {
   Sparkles,
   Braces
 } from 'lucide-react';
-import { BinaryRain } from './BinaryRain';
 
 interface SkillItem {
   name: string;
@@ -113,14 +112,12 @@ export function Skills() {
   return (
     <motion.section 
       id="skills" 
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-black relative overflow-hidden"
+      className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.8 }}
     >
-      {/* ===== BINARY RAIN BACKGROUND ===== */}
-      <BinaryRain />
 
       {/* Subtle ambient lighting */}
       <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-neutral-300/10 dark:bg-white/5 rounded-full blur-3xl pointer-events-none" />
